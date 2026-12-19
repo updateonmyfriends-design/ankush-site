@@ -266,10 +266,42 @@ footer {
         padding: 75px 6%;
     }
 }
+
+/* Additional controls and accessible appearance */
+button { font: inherit; }
+button:focus-visible, a:focus-visible { outline: 3px solid #a78bfa; outline-offset: 4px; }
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 200; padding: 10px; background: #fff; color: #171725; transform: translateY(-150%); }
+.skip-link:focus { transform: translateY(0); }
+.header-actions, .contact-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.contact-actions { justify-content: center; }
+.tool-button { border: 1px solid #ffffff35; background: #171725; color: white; border-radius: 24px; padding: 10px 15px; cursor: pointer; }
+.tool-button:hover { border-color: #a78bfa; }
+#top-button { position: fixed; right: 20px; bottom: 20px; z-index: 90; box-shadow: 0 4px 20px #0005; }
+#copy-status { min-height: 1.5em; color: #a78bfa; margin-top: 12px; }
+body.light { background: #f5f4ff; color: #19162b; }
+body.light header { background: #f5f4fff2; border-color: #19162b25; }
+body.light .hero, body.light .about { background: #f0edff; }
+body.light .card { background: white; border-color: #ddd6fe; }
+body.light nav a, body.light .secondary { color: #383254; }
+body.light .hero p, body.light .card p, body.light .about p, body.light .section-title p, body.light footer { color: #514b69; }
+body.light .tool-button { background: white; color: #28213e; border-color: #bdb4df; }
+body.light .gradient { background: none; color: #6535c7; }
+@media(max-width: 760px) {
+  header { flex-wrap: wrap; gap: 12px; }
+  header nav { order: 3; width: 100%; justify-content: center; }
+  .hero { padding-top: 175px; }
+  .cards { grid-template-columns: repeat(auto-fit,minmax(min(240px,100%),1fr)); }
+}
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
 </style>
 </head>
 
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
 
 <header>
     <div class="logo">ANKUSH.</div>
@@ -278,12 +310,13 @@ footer {
         <a href="#home">Home</a>
         <a href="#services">Services</a>
         <a href="#about">About</a>
+        <a href="#contact">Contact</a>
     </nav>
 
-    <a href="#contact" class="btn">Get Started ↗</a>
+    <div class="header-actions"><button type="button" class="tool-button" id="theme-button" aria-pressed="false">☀ Light</button><a href="#contact" class="btn">Get Started ↗</a></div>
 </header>
 
-<main>
+<main id="main-content">
 
 <section class="hero" id="home">
     <div class="tag">✦ THE NEXT GENERATION EXPERIENCE</div>
@@ -355,7 +388,7 @@ footer {
         <p style="color:#999;margin:20px 0 30px">
             Your next big idea starts here.
         </p>
-        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=updateonmyfriends%40gmail.com" class="btn" target="_blank" rel="noopener">
+        <div class="contact-actions"><a href="https://mail.google.com/mail/?view=cm&fs=1&to=updateonmyfriends%40gmail.com" class="btn" target="_blank" rel="noopener">
             Contact Us ↗
         </a>
     </div>
@@ -369,6 +402,7 @@ footer {
     <p>Designed for the future.</p>
 </footer>
 
+<button type="button" class="btn" id="top-button" hidden>↑ Top</button>
 <script>
 const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
@@ -381,6 +415,32 @@ const observer = new IntersectionObserver(entries => {
 document.querySelectorAll('.reveal').forEach(element => {
     observer.observe(element);
 });
+
+const themeButton = document.getElementById('theme-button');
+function setTheme(light) {
+  document.body.classList.toggle('light', light);
+  themeButton.setAttribute('aria-pressed', String(light));
+  themeButton.textContent = light ? '☾ Dark' : '☀ Light';
+}
+try { setTheme(localStorage.getItem('site-theme') === 'light'); } catch { setTheme(false); }
+themeButton.addEventListener('click', () => {
+  const light = !document.body.classList.contains('light');
+  setTheme(light);
+  try { localStorage.setItem('site-theme', light ? 'light' : 'dark'); } catch {}
+});
+document.getElementById('copy-email').addEventListener('click', async () => {
+  const status = document.getElementById('copy-status');
+  try {
+    await navigator.clipboard.writeText('updateonmyfriends@gmail.com');
+    status.textContent = 'Email copied!';
+  } catch { status.textContent = 'Email: updateonmyfriends@gmail.com'; }
+});
+const topButton = document.getElementById('top-button');
+function updateTopButton() { topButton.hidden = window.scrollY < 400; }
+window.addEventListener('scroll', updateTopButton, { passive: true });
+topButton.addEventListener('click', () => window.scrollTo(0, 0));
+updateTopButton();
+
 </script>
 
 </body>
